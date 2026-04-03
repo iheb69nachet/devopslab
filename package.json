@@ -1,0 +1,19 @@
+{
+  "name": "devsecops-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DevSecOps lab — SQL injection + Husky pre-commit security hooks",
+  "scripts": {
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "husky": "^9.1.7",
+    "lint-staged": "^15.5.2"
+  },
+  "lint-staged": {
+    "**/*.php": [
+      "bash scripts/check-sqli.sh",
+      "bash scripts/check-secrets.sh"
+    ]
+  }
+}

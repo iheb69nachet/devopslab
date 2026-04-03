@@ -1,0 +1,38 @@
+rules:
+  - id: php-sqli-superglobal-interpolation
+    patterns:
+      - pattern: |
+          $SQL = "...$_GET...";
+      - pattern: |
+          $SQL = "...$_POST...";
+    message: >
+      SQL string contains interpolated superglobal.
+      Use PDO prepared statements: $pdo->prepare($sql); $stmt->execute([$param]);
+    languages: [php]
+    severity: ERROR
+    metadata:
+      cwe: "CWE-89: SQL Injection"
+      owasp: "A03:2021 - Injection"
+
+  - id: php-sqli-mysqli-no-prepare
+    pattern: "mysqli_query($CONN, $SQL)"
+    message: >
+      mysqli_query() called without a prepared statement.
+      Replace with $pdo->prepare() and $stmt->execute([]).
+    languages: [php]
+    severity: WARNING
+    metadata:
+      cwe: "CWE-89"
+
+  - id: php-xss-unescaped-echo
+    patterns:
+      - pattern: "echo $_GET[...];"
+      - pattern: "echo $_POST[...];"
+    message: >
+      User input echoed without htmlspecialchars() — XSS risk.
+      Use: echo htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+    languages: [php]
+    severity: WARNING
+    metadata:
+      cwe: "CWE-79: Cross-site Scripting"
+      owasp: "A03:2021 - Injection"

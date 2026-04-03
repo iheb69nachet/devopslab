@@ -1,0 +1,36 @@
+#!/usr/bin/env sh
+# =============================================================================
+# Husky v9 pre-commit hook — DevSecOps Lab
+# Runs before every git commit. Exit 1 blocks the commit.
+# =============================================================================
+
+# ── 1. Block direct commits to main ──────────────────────────────────────────
+branch="$(git rev-parse --abbrev-ref HEAD)"
+if [ "$branch" = "main" ] || [ "$branch" = "master" ]; then
+  echo ""
+  echo "  [HOOK] Direct commits to '$branch' are not allowed."
+  echo "         Create a feature branch: git checkout -b feature/my-fix"
+  echo ""
+  exit 1
+fi
+
+# ── 2. Block committing .env files ────────────────────────────────────────────
+if git diff --cached --name-only | grep -qE '^\.env$|/\.env$'; then
+  echo ""
+  echo "  [HOOK] .env file must not be committed — it may contain real secrets."
+  echo "         Unstage it: git restore --staged .env"
+  echo ""
+  exit 1
+fi
+
+# ── 3. Run lint-staged (check-sqli + check-secrets on staged PHP files) ───────
+echo "  [HOOK] Running security checks on staged PHP files…"
+npx lint-staged --allow-empty
+
+if [ $? -ne 0 ]; then
+  echo ""
+  echo "  [HOOK] Security checks failed. Fix issues above, then re-commit."
+  exit 1
+fi
+
+echo "  [HOOK] All checks passed."

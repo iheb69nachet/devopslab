@@ -1,0 +1,53 @@
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: labdb
+      MYSQL_USER: labuser
+      MYSQL_PASSWORD: labpass
+    ports:
+      - "3309:3306"
+    volumes:
+      - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  php-vulnerable:
+    build:
+      context: ./docker/php
+    ports:
+      - "8080:80"
+    volumes:
+      - ./lab-vulnerable:/var/www/html
+    environment:
+      DB_HOST: mysql
+      DB_NAME: labdb
+      DB_USER: labuser
+      DB_PASS: labpass
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  php-secure:
+    build:
+      context: ./docker/php
+    ports:
+      - "8082:80"
+    volumes:
+      - ./lab-secure:/var/www/html
+    environment:
+      DB_HOST: mysql
+      DB_NAME: labdb
+      DB_USER: labuser
+      DB_PASS: labpass
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+volumes:
+  mysql-data:
